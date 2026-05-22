@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>สแกนบาร์โค้ด</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
+
+<style>
+body{
+    font-family:sans-serif;
+    text-align:center;
+    background:#f4f4f4;
+}
+
+#scanner{
+    width:350px;
+    margin:auto;
+}
+
+#result{
+    margin-top:20px;
+    font-size:28px;
+    font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<h1>ระบบเช็คชื่อ</h1>
+
+<button onclick="startScanner()">
+เปิดกล้องสแกน
+</button>
+
+<br><br>
+
+<div id="scanner"></div>
+
+<div id="result"></div>
+
+<script>
+
+const students = {
+  "68319010019": "กฤตชญา จักร์คุ้ม",
+  "68319010030": "วรรณภูมิ หงันเปี่ยม",
+  "68319010033": "จักรินทร์ ยอดยาจิตร"
+};
+
+function startScanner(){
+
+Quagga.init({
+
+    inputStream : {
+        type : "LiveStream",
+        target: document.querySelector('#scanner'),
+
+        constraints: {
+            facingMode: "environment",
+            width: 640,
+            height: 480
+        }
+    },
+
+    decoder : {
+        readers : [
+            "code_128_reader",
+            "ean_reader",
+            "code_39_reader"
+        ]
+    }
+
+}, function(err) {
+
+    if (err) {
+        console.log(err);
+        alert("เปิดกล้องไม่ได้");
+        return;
+    }
+
+    Quagga.start();
+
+});
+
+}
+
+Quagga.onDetected(function(data){
+
+    let code = data.codeResult.code;
+
+    let result = document.getElementById("result");
+
+    if(students[code]){
+
+        result.innerHTML = `
+        ✅ ${students[code]}
+        <br>
+        รหัส ${code}
+        `;
+
+    }else{
+
+        result.innerHTML = `
+        ❌ ไม่พบข้อมูล
+        <br>
+        ${code}
+        `;
+    }
+
+});
+
+</script>
+
+</body>
+</html>
